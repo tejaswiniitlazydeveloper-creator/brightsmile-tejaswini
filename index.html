@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BrightSmile — Dental Care Clinic</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:'#1677C8',sky:{50:'#EAF5FF'},teal:{DEFAULT:'#36B9A0'}},fontFamily:{sans:['Poppins','system-ui','sans-serif']}}}}</script>
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:Poppins,system-ui,sans-serif;color:#0f2a43;background:#fff}
+.reveal{opacity:0;transform:translateY(24px);transition:all .7s ease}
+.reveal.in{opacity:1;transform:none}
+.card{background:#fff;border-radius:1.25rem;box-shadow:0 6px 24px rgba(22,119,200,.09);transition:.25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(22,119,200,.16)}
+.sel{outline:2px solid #1677C8;background:#EAF5FF}
+.btn{display:inline-flex;align-items:center;gap:.5rem;justify-content:center;border-radius:999px;padding:.7rem 1.4rem;font-weight:600;transition:.2s;cursor:pointer}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #36B9A0;outline-offset:2px}
+.btn-p{background:#1677C8;color:#fff}.btn-p:hover{background:#0f5fa3}
+.btn-o{border:2px solid #1677C8;color:#1677C8;background:#fff}.btn-o:hover{background:#EAF5FF}
+.inp{width:100%;border:1.5px solid #cfe3f5;border-radius:.75rem;padding:.65rem .9rem;background:#fff}
+.err{color:#d6336c;font-size:.8rem;margin-top:.25rem}
+@keyframes fl{50%{transform:translateY(-12px)}}.fl{animation:fl 5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.reveal{transition:none}.fl{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState,useEffect,useRef,useMemo}=React;
+const html=htm.bind(React.createElement);
+const cx=(...a)=>a.filter(Boolean).join(' ');
+
+function Icon({n,s=22,c='',fill}){
+  const raw=(window.lucide&&lucide.icons&&lucide.icons[n])||[];
+  const nodes=raw[0]==='svg'?raw[2]:raw;
+  return React.createElement('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:fill||'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round',className:c,'aria-hidden':true},
+    (nodes||[]).map((x,i)=>React.createElement(x[0],{key:i,...x[1]})));
+}
+const I=(p)=>html`<${Icon} ...${p}/>`;
+
+function Reveal({children,className=''}){
+  const r=useRef();
+  useEffect(()=>{const o=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');o.unobserve(x.target)}}),{threshold:.12});o.observe(r.current);return()=>o.disconnect()},[]);
+  return html`<div ref=${r} className=${'reveal '+className}>${children}</div>`;
+}
+const Head=({tag,title,sub})=>html`<${Reveal} className="text-center max-w-2xl mx-auto mb-12">
+  <span className="inline-block text-xs font-semibold tracking-widest uppercase text-teal bg-teal/10 rounded-full px-3 py-1">${tag}</span>
+  <h2 className="text-3xl md:text-4xl font-bold mt-3">${title}</h2>
+  <p className="text-slate-600 mt-3">${sub}</p><//>`;
+
+// ---------- Demo data (edit freely) ----------
+const TREATMENTS=[
+ {id:'General Dentistry',icon:'Stethoscope',d:'Routine check-ups, fillings and exams to keep your whole mouth healthy.'},
+ {id:'Teeth Cleaning & Whitening',icon:'Sparkles',d:'Professional scaling and safe whitening for a brighter, fresher smile.'},
+ {id:'Dental Implants',icon:'Shield',d:'Permanent, natural-looking replacements for missing teeth.'},
+ {id:'Root Canal Treatment',icon:'HeartPulse',d:'Gentle, nearly painless treatment that saves infected teeth.'},
+ {id:'Orthodontics & Braces',icon:'Smile',d:'Metal, ceramic and clear aligners to straighten teeth at any age.'},
+ {id:'Cosmetic Dentistry',icon:'Gem',d:'Veneers, bonding and smile makeovers designed around your face.'},
+ {id:'Dental Crowns & Bridges',icon:'Crown',d:'Custom-made restorations that rebuild strength and appearance.'},
+ {id:'Pediatric Dentistry',icon:'Baby',d:'Friendly, fun dental care that helps children love the dentist.'}];
+const DENTISTS=[
+ {id:'Dr. Aarav Mehta',role:'Implantologist',yrs:14,hrs:'Mon–Fri · 9 AM – 5 PM',bio:'Specialises in full-arch implants and complex restorations with a gentle, explain-everything approach.',g:'from-sky-400 to-brand'},
+ {id:'Dr. Priya Nair',role:'Orthodontist',yrs:11,hrs:'Mon, Wed, Sat · 10 AM – 6 PM',bio:'Certified aligner provider who has helped over 2,000 patients straighten their smiles.',g:'from-teal to-sky-400'},
+ {id:'Dr. Rohan Kulkarni',role:'Endodontist',yrs:9,hrs:'Tue–Sat · 9 AM – 4 PM',bio:'Root canal expert using rotary technology and microscopes for comfortable, precise care.',g:'from-brand to-indigo-400'},
+ {id:'Dr. Sana Sheikh',role:'Pediatric & Cosmetic Dentist',yrs:8,hrs:'Mon–Sat · 11 AM – 7 PM',bio:'Creates anxiety-free visits for kids and designs natural-looking veneers for adults.',g:'from-teal to-brand'}];
+const SLOTS={Morning:['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'],'Afternoon / Evening':['12:30 PM','02:00 PM','03:00 PM','04:00 PM','05:00 PM','06:00 PM']};
+const REVIEWS=[
+ {n:'Neha Deshmukh',t:'Teeth Cleaning & Whitening',q:'I was nervous about the dentist for years. The team was so gentle and my smile has never looked brighter!'},
+ {n:'Vikram Joshi',t:'Dental Implants',q:'Dr. Mehta explained every step. Six months on, my implant feels completely natural. Worth every rupee.'},
+ {n:'Anita Rao',t:'Pediatric Dentistry',q:'My 6-year-old actually asks to visit! The staff made it a fun adventure instead of a scary appointment.'},
+ {n:'Imran Qureshi',t:'Orthodontics & Braces',q:'Clear aligners, transparent pricing and great follow-ups. Booking online took under a minute.'}];
+const FACS=[
+ ['Cpu','Advanced Dental Equipment','Ergonomic chairs, intra-oral cameras and precision handpieces.'],
+ ['ScanLine','Digital X-Ray','Low-radiation digital imaging with instant, detailed results.'],
+ ['Armchair','Modern Treatment Rooms','Private, calming rooms with entertainment for every visit.'],
+ ['Droplets','Sterilization & Hygiene','Hospital-grade autoclaves and single-use instruments.'],
+ ['Coffee','Comfortable Waiting Area','Relaxed lounge with refreshments, Wi-Fi and kids’ corner.'],
+ ['Wand2','Cosmetic Equipment','3D smile design software and professional whitening systems.']];
+
+const todayStr=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const booked=(date,t)=>{let h=0;for(const ch of date+t)h=(h*31+ch.charCodeAt(0))%97;return h%4===0};
+const toMin=t=>{const[m,p]=t.split(' ');let[h,mm]=m.split(':').map(Number);if(p==='PM'&&h!==12)h+=12;if(p==='AM'&&h===12)h=0;return h*60+mm};
+const scrollTo=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+
+// ---------- Components ----------
+function Navbar(){
+  const [open,setOpen]=useState(false);const [sc,setSc]=useState(false);
+  useEffect(()=>{const f=()=>setSc(scrollY>10);f();addEventListener('scroll',f);return()=>removeEventListener('scroll',f)},[]);
+  const L=[['Home','home'],['Treatments','treatments'],['Our Dentists','dentists'],['Facilities','facilities'],['Testimonials','testimonials'],['Contact','contact']];
+  return html`<header className=${cx('fixed top-0 inset-x-0 z-50 transition',sc||open?'bg-white/95 backdrop-blur shadow-md':'bg-transparent')} style=${{paddingTop:'env(safe-area-inset-top,0px)'}}>
+    <nav className="max-w-7xl mx-auto px-5 h-[68px] flex items-center justify-between" aria-label="Main">
+      <a href="#home" className="flex items-center gap-2 font-bold text-lg text-brand"><span className="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center">${I({n:'Smile',s:20})}</span>BrightSmile<span className="hidden sm:inline text-slate-400 font-medium text-sm">— Dental Care</span></a>
+      <ul className="hidden lg:flex gap-7 text-sm font-medium">${L.map(([t,id])=>html`<li key=${id}><a href=${'#'+id} className="hover:text-brand">${t}</a></li>`)}</ul>
+      <button className="btn btn-p hidden lg:inline-flex !py-2" onClick=${()=>scrollTo('booking')}>Book an Appointment</button>
+      <button className="lg:hidden p-2" aria-label="Toggle menu" aria-expanded=${open} onClick=${()=>setOpen(!open)}>${I({n:open?'X':'Menu',s:26})}</button>
+    </nav>
+    ${open&&html`<div className="lg:hidden px-5 pb-5 grid gap-1">${L.map(([t,id])=>html`<a key=${id} href=${'#'+id} onClick=${()=>setOpen(false)} className="py-2 font-medium border-b border-sky-50">${t}</a>`)}
+      <a href="#booking" onClick=${()=>setOpen(false)} className="btn btn-p mt-3">Book an Appointment</a></div>`}
+  </header>`;
+}
+
+function Hero({treatment,setTreatment}){
+  return html`<section id="home" className="relative overflow-hidden bg-gradient-to-b from-sky-50 to-white pt-28 pb-16">
+    <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-teal/15 blur-3xl"></div>
+    <div className="max-w-7xl mx-auto px-5 grid lg:grid-cols-2 gap-12 items-center relative">
+      <${Reveal}>
+        <span className="inline-flex items-center gap-2 bg-white shadow rounded-full px-3 py-1 text-sm text-brand font-medium">${I({n:'Star',s:14,fill:'#f5b301',c:'text-amber-400'})} Rated 4.9 by 2,500+ happy patients</span>
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mt-5">Your Smile Deserves the <span className="text-brand">Best Care.</span></h1>
+        <p className="text-slate-600 text-lg mt-5 max-w-xl">Professional, affordable and pain-free dental care for the whole family — from routine check-ups to complete smile makeovers.</p>
+        <div className="flex flex-wrap gap-3 mt-8">
+          <button className="btn btn-p" onClick=${()=>scrollTo('booking')}>Book an Appointment ${I({n:'ArrowRight',s:18})}</button>
+          <button className="btn btn-o" onClick=${()=>scrollTo('treatments')}>Explore Treatments</button>
+        </div>
+        <div className="flex gap-8 mt-10 text-sm">${[['15+','Years of care'],['12k+','Smiles created'],['4','Expert dentists']].map(([a,b])=>html`<div key=${b}><div className="text-2xl font-bold text-brand">${a}</div><div className="text-slate-500">${b}</div></div>`)}</div>
+      <//>
+      <${Reveal} className="relative">
+        <div className="relative mx-auto max-w-md aspect-square rounded-[2.5rem] bg-gradient-to-br from-brand to-teal grid place-items-center shadow-2xl">
+          <svg viewBox="0 0 200 200" className="w-3/4 fl" aria-label="Illustration of a healthy tooth"><path d="M100 28c-18-14-52-8-56 24-3 24 10 40 14 62 3 18 6 44 18 44 10 0 10-30 24-30s14 30 24 30c12 0 15-26 18-44 4-22 17-38 14-62-4-32-38-38-56-24z" fill="#fff"/><path d="M70 62c6-10 20-12 28-6" stroke="#EAF5FF" strokeWidth="7" strokeLinecap="round" fill="none"/><circle cx="150" cy="40" r="6" fill="#EAF5FF"/><path d="M40 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#EAF5FF"/></svg>
+        </div>
+        <div className="card p-5 absolute -bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-sm">
+          <div className="font-semibold mb-2 flex items-center gap-2">${I({n:'Calendar',s:18,c:'text-brand'})} Quick Booking</div>
+          <label htmlFor="hero-t" className="sr-only">Choose your treatment</label>
+          <select id="hero-t" className="inp" value=${treatment} onChange=${e=>setTreatment(e.target.value)}>
+            <option value="">Choose Your Treatment</option>${TREATMENTS.map(t=>html`<option key=${t.id}>${t.id}</option>`)}</select>
+          <button className="btn btn-p w-full mt-3" onClick=${()=>scrollTo('booking')}>Continue</button>
+        </div>
+      <//>
+    </div></section>`;
+}
+
+function Treatments({setTreatment}){
+  return html`<section id="treatments" className="py-24 max-w-7xl mx-auto px-5">
+    <${Head} tag="Treatments" title="Complete Dental Care Under One Roof" sub="Select any treatment to start your booking instantly."/>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">${TREATMENTS.map(t=>html`<${Reveal} key=${t.id}><div className="card p-6 h-full flex flex-col">
+      <div className="w-14 h-14 rounded-2xl bg-sky-50 text-brand grid place-items-center">${I({n:t.icon,s:28})}</div>
+      <h3 className="font-semibold text-lg mt-4">${t.id}</h3><p className="text-slate-600 text-sm mt-2 flex-1">${t.d}</p>
+      <button className="mt-5 text-brand font-semibold inline-flex items-center gap-1 hover:gap-2 transition-all" onClick=${()=>{setTreatment(t.id);scrollTo('booking')}}>Learn More ${I({n:'ArrowRight',s:16})}</button></div><//>`)}</div></section>`;
+}
+
+function Dentists({setDentist}){
+  return html`<section id="dentists" className="py-24 bg-sky-50"><div className="max-w-7xl mx-auto px-5">
+    <${Head} tag="Our Dentists" title="Meet Your Dental Experts" sub="Demo profiles — replace with your clinic’s real team."/>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">${DENTISTS.map(d=>html`<${Reveal} key=${d.id}><div className="card p-6 text-center h-full flex flex-col">
+      <div className=${'w-24 h-24 mx-auto rounded-full bg-gradient-to-br grid place-items-center text-white text-2xl font-bold '+d.g}>${d.id.split(' ').slice(1).map(w=>w[0]).join('')}</div>
+      <h3 className="font-semibold text-lg mt-4">${d.id}</h3><div className="text-teal font-medium text-sm">${d.role}</div>
+      <div className="text-xs bg-sky-50 text-brand rounded-full px-3 py-1 mt-2 mx-auto">${d.yrs} years experience</div>
+      <p className="text-slate-600 text-sm mt-3 flex-1">${d.bio}</p>
+      <div className="text-xs text-slate-500 mt-3 flex items-center justify-center gap-1">${I({n:'Clock',s:14})} ${d.hrs}</div>
+      <button className="btn btn-p mt-4 !py-2" onClick=${()=>{setDentist(d.id);scrollTo('booking')}}>Select Dentist</button></div><//>`)}</div></div></section>`;
+}
+
+function Facilities(){
+  return html`<section id="facilities" className="py-24 max-w-7xl mx-auto px-5">
+    <${Head} tag="Facilities" title="Advanced Technology. Gentle Care. Healthier Smiles." sub="Modern equipment and strict hygiene standards for your comfort and safety."/>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">${FACS.map(([ic,t,d],i)=>html`<${Reveal} key=${t}><div className=${cx('rounded-3xl p-7 h-full',i%2?'bg-sky-50':'bg-gradient-to-br from-brand to-[#0f5fa3] text-white')}>
+      <div className=${cx('w-12 h-12 rounded-xl grid place-items-center',i%2?'bg-white text-brand':'bg-white/20')}>${I({n:ic,s:24})}</div>
+      <h3 className="font-semibold text-lg mt-4">${t}</h3><p className=${cx('text-sm mt-2',i%2?'text-slate-600':'text-white/85')}>${d}</p></div><//>`)}</div></section>`;
+}
+
+function Testimonials(){
+  const [i,setI]=useState(0);const n=REVIEWS.length;const r=REVIEWS[i];
+  return html`<section id="testimonials" className="py-24 bg-sky-50"><div className="max-w-3xl mx-auto px-5">
+    <${Head} tag="Patient Feedback" title="Loved by Our Patients" sub="Sample testimonials shown as demo content."/>
+    <div className="card p-8 md:p-10 text-center" aria-live="polite">
+      <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-teal to-brand text-white grid place-items-center text-xl font-bold">${r.n.split(' ').map(w=>w[0]).join('')}</div>
+      <div className="flex justify-center gap-1 mt-4 text-amber-400">${[0,1,2,3,4].map(k=>html`<${Icon} key=${k} n="Star" s=${20} fill="currentColor"/>`)}</div>
+      <p className="text-lg mt-4 text-slate-700">“${r.q}”</p>
+      <div className="font-semibold mt-5">${r.n}</div><div className="text-sm text-teal">${r.t}</div>
+    </div>
+    <div className="flex items-center justify-center gap-4 mt-6">
+      <button className="btn btn-o !p-3" aria-label="Previous review" onClick=${()=>setI((i+n-1)%n)}>${I({n:'ChevronLeft'})}</button>
+      <div className="flex gap-2">${REVIEWS.map((_,k)=>html`<button key=${k} aria-label=${'Review '+(k+1)} onClick=${()=>setI(k)} className=${cx('h-2 rounded-full transition-all',k===i?'w-6 bg-brand':'w-2 bg-brand/30')}></button>`)}</div>
+      <button className="btn btn-o !p-3" aria-label="Next review" onClick=${()=>setI((i+1)%n)}>${I({n:'ChevronRight'})}</button>
+    </div></div></section>`;
+}
+
+function Booking({treatment,setTreatment,dentist,setDentist}){
+  const [date,setDate]=useState('');const [time,setTime]=useState('');
+  const [f,setF]=useState({name:'',email:'',phone:'',msg:''});
+  const [er,setEr]=useState({});const [st,setSt]=useState('idle');
+  const today=todayStr();
+  const isAvail=t=>date&&!booked(date,t)&&!(date===today&&toMin(t)<=new Date().getHours()*60+new Date().getMinutes());
+  const upd=k=>e=>setF({...f,[k]:e.target.value});
+  const validate=()=>{const e={};
+    if(f.name.trim().length<2)e.name='Please enter your full name.';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email))e.email='Enter a valid email, e.g. name@example.com.';
+    if(!/^\+?[0-9\s-]{10,14}$/.test(f.phone.trim()))e.phone='Enter a valid 10-digit phone number.';
+    if(!treatment)e.treatment='Please choose a treatment.';
+    if(!dentist)e.dentist='Please choose a dentist or “Any Available Dentist”.';
+    if(!date)e.date='Please pick a date.';else if(date<today)e.date='Past dates are not allowed.';
+    if(!time)e.time='Please select a time slot.';
+    return e};
+  const submit=e=>{e.preventDefault();const v=validate();setEr(v);if(Object.keys(v).length)return;setSt('loading');setTimeout(()=>setSt('done'),1200)};
+  const reset=()=>{setTreatment('');setDentist('');setDate('');setTime('');setF({name:'',email:'',phone:'',msg:''});setEr({});setSt('idle')};
+  const E=k=>er[k]&&html`<p className="err" role="alert">${er[k]}</p>`;
+  const Sum=html`<dl className="text-sm grid grid-cols-[auto,1fr] gap-x-4 gap-y-2">
+    ${[['Treatment',treatment],['Dentist',dentist],['Date',date&&new Date(date+'T00:00').toDateString()],['Time',time]].map(([a,b])=>html`<${React.Fragment} key=${a}><dt className="text-slate-500">${a}</dt><dd className="font-semibold">${b||'—'}</dd><//>`)}</dl>`;
+
+  return html`<section id="booking" className="py-24 max-w-6xl mx-auto px-5">
+    <${Head} tag="Book Online" title="Book Your Appointment" sub="Choose a treatment, dentist, date and time — it takes under a minute."/>
+    ${st==='done'?html`<div className="card p-10 text-center max-w-xl mx-auto"><div className="w-16 h-16 mx-auto rounded-full bg-teal/15 text-teal grid place-items-center">${I({n:'CheckCircle2',s:36})}</div>
+      <h3 className="text-2xl font-bold mt-4">Request received, ${f.name.split(' ')[0]}!</h3>
+      <p className="text-slate-600 mt-2">This is a simulated confirmation. No real appointment has been booked — backend integration is required for real appointment management.</p>
+      <div className="bg-sky-50 rounded-2xl p-5 mt-6 text-left">${Sum}</div>
+      <button className="btn btn-p mt-6" onClick=${reset}>Make Another Booking</button></div>`:
+    html`<form onSubmit=${submit} noValidate className="grid lg:grid-cols-3 gap-8">
+      <div className="lg:col-span-2 grid gap-8">
+        <fieldset><legend className="font-semibold mb-3">1. Choose Your Treatment</legend>
+          <div className="grid sm:grid-cols-2 gap-3">${TREATMENTS.map(t=>html`<button type="button" key=${t.id} aria-pressed=${treatment===t.id} onClick=${()=>setTreatment(t.id)} className=${cx('card !shadow-none border border-sky-50 p-3 flex items-center gap-3 text-left text-sm font-medium',treatment===t.id&&'sel')}><span className="text-brand">${I({n:t.icon,s:20})}</span>${t.id}</button>`)}</div>${E('treatment')}</fieldset>
+        <fieldset><legend className="font-semibold mb-3">2. Preferred Dentist</legend>
+          <div className="grid sm:grid-cols-2 gap-3">${[{id:'Any Available Dentist',role:'First available slot',g:'from-slate-400 to-slate-500'},...DENTISTS].map(d=>html`<button type="button" key=${d.id} aria-pressed=${dentist===d.id} onClick=${()=>setDentist(d.id)} className=${cx('card !shadow-none border border-sky-50 p-3 flex items-center gap-3 text-left',dentist===d.id&&'sel')}>
+            <span className=${'w-11 h-11 shrink-0 rounded-full bg-gradient-to-br text-white grid place-items-center text-sm font-bold '+d.g}>${d.id.startsWith('Any')?'★':d.id.split(' ').slice(1).map(w=>w[0]).join('')}</span><span><span className="block text-sm font-semibold">${d.id}</span><span className="block text-xs text-slate-500">${d.role}</span></span></button>`)}</div>${E('dentist')}</fieldset>
+        <fieldset><legend className="font-semibold mb-3">3. Date & Time</legend>
+          <label htmlFor="date" className="text-sm text-slate-600">Appointment date</label>
+          <input id="date" type="date" min=${today} value=${date} onChange=${e=>{setDate(e.target.value);setTime('')}} className="inp max-w-xs mt-1"/>${E('date')}
+          ${Object.entries(SLOTS).map(([g,ts])=>html`<div key=${g} className="mt-4"><div className="text-sm font-medium mb-2 flex items-center gap-2">${I({n:g==='Morning'?'Sun':'Sunset',s:16,c:'text-teal'})} ${g}</div>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">${ts.map(t=>html`<button type="button" key=${t} disabled=${!isAvail(t)} aria-pressed=${time===t} onClick=${()=>setTime(t)} className=${cx('rounded-xl border text-xs font-medium py-2 transition',time===t?'bg-brand text-white border-brand':'border-sky-100 hover:border-brand bg-white','disabled:opacity-40 disabled:line-through disabled:cursor-not-allowed disabled:hover:border-sky-100')}>${t}</button>`)}</div></div>`)}
+          ${!date&&html`<p className="text-xs text-slate-500 mt-3">Pick a date to see available times.</p>`}${E('time')}</fieldset>
+      </div>
+      <aside className="card p-6 h-fit lg:sticky lg:top-24 grid gap-4">
+        <h3 className="font-semibold text-lg">4. Your Details</h3>
+        ${[['name','Full name','text','name'],['email','Email address','email','email'],['phone','Phone number','tel','tel']].map(([k,l,t,a])=>html`<div key=${k}><label htmlFor=${'f-'+k} className="text-sm font-medium">${l} <span className="text-pink-600">*</span></label><input id=${'f-'+k} type=${t} autoComplete=${a} value=${f[k]} onChange=${upd(k)} className="inp mt-1" aria-invalid=${!!er[k]}/>${E(k)}</div>`)}
+        <div><label htmlFor="f-msg" className="text-sm font-medium">Additional message <span className="text-slate-400">(optional)</span></label><textarea id="f-msg" rows="2" value=${f.msg} onChange=${upd('msg')} className="inp mt-1"></textarea></div>
+        <div className="bg-sky-50 rounded-2xl p-4"><div className="font-semibold text-sm mb-2">Appointment summary</div>${Sum}</div>
+        <button className="btn btn-p w-full" disabled=${st==='loading'}>${st==='loading'?html`<${Icon} n="Loader2" c="animate-spin"/> Confirming…`:'Confirm Appointment'}</button>
+        <button type="button" className="text-sm text-slate-500 hover:text-brand" onClick=${reset}>Reset form</button>
+        <p className="text-xs text-slate-500">Frontend demo only — no real booking is made.</p>
+      </aside></form>`}</section>`;
+}
+
+function Contact(){
+  const [f,setF]=useState({n:'',e:'',p:'',m:''});const [s,setS]=useState('');const [er,setEr]=useState('');
+  const send=e=>{e.preventDefault();
+    if(!f.n.trim()||!f.m.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.e)){setEr('Please enter your name, a valid email and a message.');return}
+    setEr('');setS('loading');setTimeout(()=>{setS('done');setF({n:'',e:'',p:'',m:''})},1000)};
+  const rows=[['MapPin','12 Smile Avenue, Dharampeth, Nagpur 440010 (demo address)'],['Phone','+91 98765 43210'],['Mail','hello@brightsmile.example'],['Clock','Mon–Sat 9 AM – 7 PM · Sun closed']];
+  return html`<section id="contact" className="py-24 bg-sky-50"><div className="max-w-7xl mx-auto px-5">
+    <${Head} tag="Contact" title="We’d Love to Hear From You" sub="All contact details are editable placeholders."/>
+    <div className="grid lg:grid-cols-2 gap-8">
+      <${Reveal}><div className="card p-7 h-full">
+        <h3 className="font-bold text-xl">BrightSmile — Dental Care Clinic</h3><p className="text-slate-600 text-sm mt-1">Gentle, modern dentistry for the whole family.</p>
+        <ul className="mt-5 grid gap-4">${rows.map(([ic,t])=>html`<li key=${t} className="flex gap-3 text-sm"><span className="w-10 h-10 shrink-0 rounded-xl bg-sky-50 text-brand grid place-items-center">${I({n:ic,s:18})}</span><span className="self-center">${t}</span></li>`)}</ul>
+        <div className="mt-5 h-40 rounded-2xl bg-gradient-to-br from-sky-50 to-sky-100 border border-dashed border-brand/40 grid place-items-center text-brand text-sm text-center p-3">${I({n:'MapPin',s:28})}<span>Google Maps embed placeholder</span></div>
+        <div className="flex gap-3 mt-5">${[['Facebook','Facebook'],['Instagram','Instagram'],['Twitter','Twitter']].map(([ic,l])=>html`<a key=${l} href="#contact" aria-label=${l} className="w-10 h-10 rounded-full bg-brand text-white grid place-items-center hover:bg-teal transition">${I({n:ic,s:18})}</a>`)}</div>
+      </div><//>
+      <${Reveal}><form onSubmit=${send} noValidate className="card p-7 grid gap-4">
+        <h3 className="font-bold text-xl">Send a Message</h3>
+        ${[['n','Name','text'],['e','Email','email'],['p','Phone','tel']].map(([k,l,t])=>html`<div key=${k}><label htmlFor=${'c-'+k} className="text-sm font-medium">${l}</label><input id=${'c-'+k} type=${t} value=${f[k]} onChange=${e=>setF({...f,[k]:e.target.value})} className="inp mt-1"/></div>`)}
+        <div><label htmlFor="c-m" className="text-sm font-medium">Message</label><textarea id="c-m" rows="4" value=${f.m} onChange=${e=>setF({...f,m:e.target.value})} className="inp mt-1"></textarea></div>
+        ${er&&html`<p className="err" role="alert">${er}</p>`}
+        ${s==='done'&&html`<p className="text-teal text-sm font-medium" role="status">Thanks! (Demo only — your message was not actually sent.)</p>`}
+        <button className="btn btn-p" disabled=${s==='loading'}>${s==='loading'?'Sending…':'Send Message'}</button>
+      </form><//>
+    </div></div></section>`;
+}
+
+function Footer(){
+  return html`<footer className="bg-[#0f2a43] text-white/80 py-10" style=${{paddingBottom:'calc(2.5rem + env(safe-area-inset-bottom,0px))'}}><div className="max-w-7xl mx-auto px-5 flex flex-col md:flex-row gap-5 justify-between items-center text-sm">
+    <div className="font-bold text-white flex items-center gap-2">${I({n:'Smile',s:20,c:'text-teal'})} BrightSmile — Dental Care</div>
+    <div className="flex flex-wrap justify-center gap-5">${['home','treatments','dentists','facilities','testimonials','contact'].map(i=>html`<a key=${i} href=${'#'+i} className="capitalize hover:text-teal">${i}</a>`)}</div>
+    <div>© 2026 BrightSmile. Demo website.</div></div></footer>`;
+}
+
+function App(){
+  const [treatment,setTreatment]=useState('');const [dentist,setDentist]=useState('');
+  return html`<${React.Fragment}><${Navbar}/><main>
+    <${Hero} treatment=${treatment} setTreatment=${setTreatment}/>
+    <${Treatments} setTreatment=${setTreatment}/>
+    <${Dentists} setDentist=${setDentist}/>
+    <${Booking} treatment=${treatment} setTreatment=${setTreatment} dentist=${dentist} setDentist=${setDentist}/>
+    <${Facilities}/><${Testimonials}/><${Contact}/></main><${Footer}/><//>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
